@@ -15,11 +15,11 @@ INCLUDES = [
     "include/ui",
     "lib/imgui",
     "lib/imgui/backends",
-    "lib/SDL3/include" # Ajuste si le chemin est différent
+    "lib/SDL3" # Ajuste si le chemin est différent
 ]
 
 # Bibliothèques à lier
-LIBS = ["-lSDL3", "-lSDL3_image"] 
+LIBS = ["-lSDL3", "-lSDL3_image", "-lSDL3_ttf"] 
 LIB_DIRS = ["-Llib/SDL3/lib"] # Ajuste selon ton installation
 
 # --- COLLECTE DES FICHIERS SOURCES ---

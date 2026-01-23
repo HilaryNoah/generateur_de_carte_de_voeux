@@ -15,6 +15,15 @@ ImageElement::ImageElement(float x, float y, const std::string& path, SDL_Render
     }
 }
 
+bool ImageElement::isClicked(float mouseX, float mouseY) {
+    // On prend en compte l'échelle (scale) pour la hitbox !
+    float finalWidth = m_width * m_scale;
+    float finalHeight = m_height * m_scale;
+
+    return (mouseX >= m_x && mouseX <= m_x + finalWidth &&
+            mouseY >= m_y && mouseY <= m_y + finalHeight);
+}
+
 ImageElement::~ImageElement() {
     if (m_texture) {
         SDL_DestroyTexture(m_texture);

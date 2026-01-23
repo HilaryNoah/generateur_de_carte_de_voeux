@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include "imgui.h"
 #include "card.h"
+#include "textelement.h"
 
 class Engine {
 public:

@@ -11,6 +11,7 @@ public:
 
     void draw(SDL_Renderer* renderer) override;
     void showInspector() override;
+    bool isClicked(float mouseX, float mouseY);
 
 private:
     SDL_Texture* m_texture = nullptr;

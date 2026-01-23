@@ -14,6 +14,7 @@ public:
     // Gestion des éléments
     void addElement(std::unique_ptr<Element> element);
     void removeSelectedElement();
+    void handleClicks(float x, float y);
 
     // Rendu
     void draw(SDL_Renderer* renderer);

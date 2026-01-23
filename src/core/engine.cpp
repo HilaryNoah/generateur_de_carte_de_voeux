@@ -16,6 +16,12 @@ bool Engine::init(const char* title, int width, int height) {
         return false;
     }
 
+    // intialisation de SDL3_TTF
+    if (!TTF_Init()) {
+        std::cerr << "Erreur TTF_Init: " << SDL_GetError() << std::endl;
+        return false;
+    }
+
     // 2. Création de la fenêtre
     m_window = SDL_CreateWindow(title, width, height, SDL_WINDOW_RESIZABLE);
     if (!m_window) {
@@ -48,13 +54,25 @@ bool Engine::init(const char* title, int width, int height) {
 void Engine::handleEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        // 1. Transmettre l'événement à ImGui
         ImGui_ImplSDL3_ProcessEvent(&event);
-        if (event.type == SDL_EVENT_QUIT) {
-            m_isRunning = false;
+
+        // 2. Récupérer l'état de capture d'ImGui
+        ImGuiIO& io = ImGui::GetIO();
+
+        // 3. Ne traiter pour la carte QUE si ImGui ne veut pas de la souris
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+            if (io.WantCaptureMouse) {
+                // La souris est sur une fenêtre ImGui, on ignore l'événement pour la carte
+                continue; 
+            }
+            
+            // Ici, ton code pour sélectionner un élément sur la carte
+            // m_currentCard.handleClicks(event.button.x, event.button.y);
         }
-        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(m_window)) {
-            m_isRunning = false;
-        }
+
+        // Gestion des autres événements (clavier, quitter...)
+        if (event.type == SDL_EVENT_QUIT) m_isRunning = false;
     }
 }
 

@@ -25,6 +25,16 @@ void Card::draw(SDL_Renderer* renderer) {
     }
 }
 
+void Card::handleClicks(float x, float y) {
+    m_selectedIndex = -1; // On réinitialise
+    for (int i = (int)m_elements.size() - 1; i >= 0; i--) {
+        if (m_elements[i]->isClicked(x, y)) {
+            m_selectedIndex = i;
+            break; // On a trouvé l'élément le plus haut, on arrête
+        }
+    }
+}
+
 void Card::showEditor() {
     ImGui::Begin("Propriétés de la Carte");
     

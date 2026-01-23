@@ -19,6 +19,9 @@ public:
     // Méthode pour afficher les réglages dans l'interface ImGui
     virtual void showInspector() = 0;
 
+    //selection par le clic
+    virtual bool isClicked(float mouseX, float mouseY) = 0;
+
     // Accesseurs communs
     float getX() const { return m_x; }
     float getY() const { return m_y; }
