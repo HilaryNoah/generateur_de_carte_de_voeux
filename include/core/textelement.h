@@ -19,6 +19,7 @@ private:
     std::string m_text;
     TTF_Font* m_font = nullptr;
     SDL_Texture* m_texture = nullptr;
+    std::string m_currentFontName = "Cheva Display Demo.otf";
     SDL_Color m_color = {0, 0, 0, 255}; // Noir par défaut
     float m_w = 0, m_h = 0;
     int m_fontSize = 48;

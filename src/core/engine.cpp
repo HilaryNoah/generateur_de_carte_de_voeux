@@ -54,24 +54,38 @@ bool Engine::init(const char* title, int width, int height) {
 void Engine::handleEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        // 1. Transmettre l'événement à ImGui
         ImGui_ImplSDL3_ProcessEvent(&event);
-
-        // 2. Récupérer l'état de capture d'ImGui
+        
         ImGuiIO& io = ImGui::GetIO();
+        if (io.WantCaptureMouse) continue; 
 
-        // 3. Ne traiter pour la carte QUE si ImGui ne veut pas de la souris
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-            if (io.WantCaptureMouse) {
-                // La souris est sur une fenêtre ImGui, on ignore l'événement pour la carte
-                continue; 
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                // 1. On cherche si on a cliqué sur un objet
+                m_draggedElement = m_currentCard.getElementAt(event.button.x, event.button.y);
+                
+                if (m_draggedElement) {
+                    m_isDragging = true;
+                    // 2. On mémorise la distance entre le clic et le coin de l'objet
+                    // Cela évite que l'objet "saute" brusquement sous le curseur
+                    m_offsetX = event.button.x - m_draggedElement->getX();
+                    m_offsetY = event.button.y - m_draggedElement->getY();
+                }
             }
-            
-            // Ici, ton code pour sélectionner un élément sur la carte
-            // m_currentCard.handleClicks(event.button.x, event.button.y);
         }
-
-        // Gestion des autres événements (clavier, quitter...)
+        else if (event.type == SDL_EVENT_MOUSE_MOTION) {
+            // 3. Si on est en train de glisser, on met à jour la position
+            if (m_isDragging && m_draggedElement) {
+                m_draggedElement->setPosition(event.motion.x - m_offsetX, 
+                                             event.motion.y - m_offsetY);
+            }
+        }
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+            // 4. On relâche l'objet
+            m_isDragging = false;
+            m_draggedElement = nullptr;
+        }
+        
         if (event.type == SDL_EVENT_QUIT) m_isRunning = false;
     }
 }
@@ -86,15 +100,8 @@ void Engine::render() {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    // --- Interface Utilisateur ---
-    {
-        ImGui::Begin("Configurateur de Carte");
-        ImGui::Text("Bienvenue dans le générateur de cartes !");
-        ImGui::ColorEdit3("Fond de carte", (float*)&m_clearColor);
-        if (ImGui::Button("Quitter")) m_isRunning = false;
-        ImGui::End();
-        m_currentCard.showEditor();
-    }
+    renderUI();
+
     // --- Rendu ---
     ImGui::Render();
     
@@ -110,6 +117,93 @@ void Engine::render() {
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), m_renderer);
 
     SDL_RenderPresent(m_renderer);
+}
+
+void Engine::renderUI() {
+    
+    ImGui::Begin("Configurateur de Carte");
+    ImGui::Text("Bienvenue dans le générateur de cartes !");
+    ImGui::ColorEdit3("Fond de carte", (float*)&m_clearColor);
+    if (ImGui::Button("Ajouter un vœu")) {
+        // On ajoute un nouveau texte au centre de l'écran
+        m_currentCard.addText("Bonne Année !", 400, 300, m_renderer);
+    }
+    if (ImGui::Button("Quitter")) m_isRunning = false;
+
+    ImGui::End();
+    m_currentCard.showEditor();
+    // 1. Barre latérale ou Fenêtre d'ajout (Simple)
+    ImGui::Begin("Outils");
+    if (ImGui::Button("Ajouter Texte")) {
+        m_currentCard.addText("Nouveau Vœu", 100, 100, m_renderer);
+    }
+    if (ImGui::Button("Ajouter Décoration")) {
+        // Assure-toi d'avoir une image à ce chemin
+        m_currentCard.addImage("../assets/textures/img1.JPG", 200, 200, m_renderer);
+    }
+    
+    ImGui::End();
+
+    // pour le choix des fond d ecrans
+    ImGui::Begin("Galerie des Fonds");
+
+    if (ImGui::BeginTable("BackgroundTable", 2)) { // 2 colonnes
+        for (const auto& bg : bgGallery) {
+            ImGui::TableNextColumn();
+
+            // On vérifie si ce fond est celui actuellement utilisé
+            bool isSelected = (m_currentCard.getBackgroundPath() == bg.path);
+
+            // Le Selectable : il renvoie 'true' si on clique dessus
+            // On lui donne une taille fixe pour faire comme des "tuiles"
+            if (ImGui::Selectable(bg.name.c_str(), isSelected, 0, ImVec2(0, 60))) {
+                m_currentCard.setBackground(bg.path, m_renderer);
+            }
+
+            // Petit effet visuel : si c'est sélectionné, on peut ajouter un texte
+            if (isSelected) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(Actif)");
+            }
+        }
+        ImGui::EndTable();
+    }
+
+    ImGui::Separator();
+    if (ImGui::Button("Retirer le fond", ImVec2(-1, 0))) {
+        m_currentCard.removeBackground();
+    }
+
+    ImGui::End();
+
+    // 2. L'Inspecteur Intelligent
+    if (m_currentCard.hasSelection()) {
+        ImGui::Begin("Inspecteur d'élément");
+
+        // --- Section Organisation ---
+        if (ImGui::TreeNode("Ordre & Calques")) {
+            if (ImGui::Button("Premier Plan")) m_currentCard.moveSelectedToFront();
+            ImGui::SameLine();
+            if (ImGui::Button("Arrière-plan")) m_currentCard.moveSelectedToBack();
+            ImGui::TreePop();
+        }
+
+        ImGui::Separator();
+
+        // --- Section Propriétés (Contenu, Couleur, etc.) ---
+        m_currentCard.getSelectedElement()->showInspector();
+
+        ImGui::Separator();
+
+        // --- Section Danger zone ---
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.1f, 0.1f, 1.0f)); // Bouton rouge
+        if (ImGui::Button("Supprimer l'élément", ImVec2(-1, 0))) {
+            m_currentCard.deleteSelectedElement();
+        }
+        ImGui::PopStyleColor();
+
+        ImGui::End();
+    }
 }
 
 void Engine::run() {

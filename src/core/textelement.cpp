@@ -4,7 +4,16 @@
 TextElement::TextElement(float x, float y, const std::string& text, SDL_Renderer* renderer)
     : Element(x, y, "Texte"), m_text(text) {
     // On charge une police par défaut (assure-toi d'avoir le fichier dans ton dossier)
-    m_font = TTF_OpenFont("assets/fonts/arial.ttf", m_fontSize);
+    m_font = TTF_OpenFont("../assets/polices/LobsterTwo-BoldItalic.ttf", m_fontSize);
+    if (m_font == nullptr) {
+        // Affiche l'erreur exacte dans la console
+        std::cout << "ERREUR FONT : " << SDL_GetError() << std::endl;
+    } else {
+        std::cout << "Police chargee avec succes !" << std::endl;
+    }
+    if (m_font && renderer) {
+        updateTexture(renderer); // C'est ici que la texture naît
+    }
     updateTexture(renderer);
 }
 

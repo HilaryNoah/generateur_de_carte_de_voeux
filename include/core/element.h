@@ -2,6 +2,7 @@
 #define ELEMENT_H
 
 #include <SDL3/SDL.h>
+#include <iostream>
 #include <string>
 
 class Element {
@@ -18,6 +19,9 @@ public:
 
     // Méthode pour afficher les réglages dans l'interface ImGui
     virtual void showInspector() = 0;
+
+    //deplacement
+    void setPosition(float x, float y) { m_x = x; m_y = y; }
 
     //selection par le clic
     virtual bool isClicked(float mouseX, float mouseY) = 0;
