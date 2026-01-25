@@ -5,9 +5,16 @@
 #include <SDL3_ttf/SDL_ttf.h>
 
 class TextElement : public Element {
+protected:
+    SDL_Renderer* m_renderer;
 public:
+    //pour les polices
+    static std::vector<std::string> s_availableFonts;
+
     TextElement(float x, float y, const std::string& text, SDL_Renderer* renderer);
     ~TextElement();
+
+    static void initFontList();
 
     void draw(SDL_Renderer* renderer) override;
     void showInspector() override;

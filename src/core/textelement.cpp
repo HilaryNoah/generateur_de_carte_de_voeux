@@ -1,8 +1,11 @@
 #include "textelement.h"
 #include "imgui.h"
 
+// Définition de la variable statique (réserve l'espace mémoire)
+std::vector<std::string> TextElement::s_availableFonts;
+
 TextElement::TextElement(float x, float y, const std::string& text, SDL_Renderer* renderer)
-    : Element(x, y, "Texte"), m_text(text) {
+    : Element(x, y, "Texte"), m_text(text), m_renderer(renderer) {
     // On charge une police par défaut (assure-toi d'avoir le fichier dans ton dossier)
     m_font = TTF_OpenFont("../assets/polices/LobsterTwo-BoldItalic.ttf", m_fontSize);
     if (m_font == nullptr) {
@@ -44,13 +47,42 @@ void TextElement::draw(SDL_Renderer* renderer) {
     SDL_RenderTexture(renderer, m_texture, nullptr, &dest);
 }
 
+
+
 void TextElement::showInspector() {
-    ImGui::Text("Édition du Texte");
+    ImGui::Text("Configuration du Texte");
     
+    // 1. Changement du contenu
     char buf[256];
     strncpy(buf, m_text.c_str(), 256);
     if (ImGui::InputText("Contenu", buf, 256)) {
         m_text = buf;
+        m_needsUpdate = true;
+    }
+
+    // 2. SÉLECTEUR DE POLICE
+    if (ImGui::BeginCombo("Police", m_currentFontName.c_str())) {
+        for (const auto& fontName : s_availableFonts) {
+            bool isSelected = (m_currentFontName == fontName);
+            if (ImGui::Selectable(fontName.c_str(), isSelected)) {
+                m_currentFontName = fontName;
+                
+                // Recharger la police et la texture
+                if (m_font) TTF_CloseFont(m_font);
+                std::string fullPath = "../assets/polices/" + m_currentFontName;
+                m_font = TTF_OpenFont(fullPath.c_str(), m_fontSize);
+                m_needsUpdate = true;
+            }
+            if (isSelected) ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+
+    // 3. Taille de la police
+    if (ImGui::SliderInt("Taille", &m_fontSize, 10, 120)) {
+        if (m_font) TTF_CloseFont(m_font);
+        std::string fullPath = "../assets/polices/" + m_currentFontName;
+        m_font = TTF_OpenFont(fullPath.c_str(), m_fontSize);
         m_needsUpdate = true;
     }
 
@@ -62,6 +94,11 @@ void TextElement::showInspector() {
 
     ImGui::DragFloat("Position X", &m_x);
     ImGui::DragFloat("Position Y", &m_y);
+
+    // Si une modif a été faite, on met à jour la texture
+    if (m_needsUpdate) {
+        updateTexture(m_renderer);
+    }
 }
 
 bool TextElement::isClicked(float mouseX, float mouseY) {

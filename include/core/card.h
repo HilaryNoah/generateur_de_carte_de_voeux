@@ -30,6 +30,8 @@ public:
     void moveSelectedToFront();
     bool hasSelection() const { return m_selectedIndex != -1; }
     void deleteSelectedElement();
+    void drawForExport(SDL_Renderer* renderer, float offX, float offY);
+    void exportToPNG(const std::string& filename, SDL_Renderer* renderer);
     
     Element* getSelectedElement() {
         if (hasSelection()) return m_elements[m_selectedIndex].get();

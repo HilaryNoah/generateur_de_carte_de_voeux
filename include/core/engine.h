@@ -48,23 +48,6 @@ private:
         {"Neutre4", "../assets/textures/neutre4.JPG"}
     };
 
-    //pour la gestion des polices
-    // Dans engine.cpp (ou un endroit accessible)
-    std::vector<std::string> availableFonts = {
-        "BILLD___.TTF",
-        "Cheva Display Demo.otf",
-        "Fredoka-VariableFont_wdth,wght.ttf",
-        "Italiana-Regular.ttf",
-        "Italianno-Regular.ttf",
-        "LaBelleAurore-Regular.ttf",
-        "LobsterTwo-BoldItalic.ttf",
-        "Midnight Angel.ttf",
-        "MonsieurLaDoulaise-Regular.ttf",
-        "NotoSerif-Italic-VariableFont_wdth,wght.ttf",
-        "Orbitron-Bold.ttf",
-        "PlaywriteITTrad-VariableFont_wght.ttf"
-    };
-
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     bool m_isRunning = false;

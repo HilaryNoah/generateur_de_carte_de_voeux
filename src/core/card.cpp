@@ -1,6 +1,7 @@
 #include "card.h"
 #include "imgui.h"
 #include <algorithm>
+#include <SDL3_image/SDL_image.h>
 
 Card::Card(float width, float height) 
     : m_width(width), m_height(height) {
@@ -57,7 +58,69 @@ void Card::draw(SDL_Renderer* renderer) {
     SDL_SetRenderClipRect(renderer, nullptr);
 }
 
-// Dans card.cpp
+void Card::exportToPNG(const std::string& filename, SDL_Renderer* renderer) {
+    // 1. Créer une texture "cible" (Target Texture)
+    // Elle a la taille exacte de notre carte (m_width, m_height)
+    SDL_Texture* target = SDL_CreateTexture(renderer, 
+        SDL_PIXELFORMAT_RGBA8888, 
+        SDL_TEXTUREACCESS_TARGET, 
+        (int)m_width, (int)m_height);
+
+    if (!target) return;
+
+    // 2. Rediriger le rendu vers cette texture au lieu de la fenêtre
+    SDL_SetRenderTarget(renderer, target);
+
+    // 3. Effacer la texture (fond transparent ou blanc)
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_RenderClear(renderer);
+
+    // 3. Appliquer une translation inverse
+    // vu que la carte commence à (50, 50), on décale tout de (-50, -50)
+    // pour que le coin de la carte s'aligne sur le (0,0) de la texture.
+    float offsetX = -0.0f; 
+    float offsetY = -0.0f;
+
+    // 4. Appeler la fonction draw modifié!
+    // Elle va dessiner le fond, les images et les textes sur notre 'target'
+    this->drawForExport(renderer, offsetX, offsetY);
+
+    // 5. Récupérer les pixels de la texture pour les mettre dans une surface
+    SDL_Surface* exportSurface = SDL_RenderReadPixels(renderer, nullptr);
+
+    if (exportSurface) {
+        // 6. Enregistrer la surface en PNG
+        IMG_SavePNG(exportSurface, filename.c_str());
+        SDL_DestroySurface(exportSurface);
+        std::cout<<"Carte exportee avec succes : %s\n"<< filename.c_str()<<std::endl;
+    }
+
+    // 7. REMISE À ZÉRO : On remet le rendu vers la fenêtre
+    SDL_SetRenderTarget(renderer, nullptr);
+    SDL_DestroyTexture(target);
+}
+
+void Card::drawForExport(SDL_Renderer* renderer, float offX, float offY) {
+    // On dessine le fond décalé
+    if (m_background) {
+        SDL_FRect bgRect = { offX, offY, m_width, m_height }; // On applique le décalage
+        SDL_RenderTexture(renderer, m_background->getTexture(), nullptr, &bgRect);
+    }
+
+    // On dessine chaque élément avec le même décalage
+    for (auto& el : m_elements) {
+        // Sauvegarde de la position originale
+        float oldX = el->getX();
+        float oldY = el->getY();
+
+        // Déplacement temporaire pour le rendu
+        el->setPosition(oldX + offX, oldY + offY);
+        el->draw(renderer);
+
+        // Restauration de la position originale pour ne pas perturber l'interface
+        el->setPosition(oldX, oldY);
+    }
+}
 
 void Card::moveSelectedToFront() {
     if (m_selectedIndex >= 0 && m_selectedIndex < m_elements.size() - 1) {

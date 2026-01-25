@@ -47,6 +47,22 @@ bool Engine::init(const char* title, int width, int height) {
     ImGui_ImplSDL3_InitForSDLRenderer(m_window, m_renderer);
     ImGui_ImplSDLRenderer3_Init(m_renderer);
 
+    //pour la gestion des polices
+    TextElement::s_availableFonts = {
+        "BILLD___.TTF",
+        "Cheva Display Demo.otf",
+        "Fredoka-VariableFont_wdth,wght.ttf",
+        "Italiana-Regular.ttf",
+        "Italianno-Regular.ttf",
+        "LaBelleAurore-Regular.ttf",
+        "LobsterTwo-BoldItalic.ttf",
+        "Midnight Angel.ttf",
+        "MonsieurLaDoulaise-Regular.ttf",
+        "NotoSerif-Italic-VariableFont_wdth,wght.ttf",
+        "Orbitron-Bold.ttf",
+        "PlaywriteITTrad-VariableFont_wght.ttf"
+    };
+
     m_isRunning = true;
     return true;
 }
@@ -140,6 +156,11 @@ void Engine::renderUI() {
     if (ImGui::Button("Ajouter Décoration")) {
         // Assure-toi d'avoir une image à ce chemin
         m_currentCard.addImage("../assets/textures/img1.JPG", 200, 200, m_renderer);
+    }
+
+    ImGui::Separator();
+    if (ImGui::Button("Exporter en Image (.png)", ImVec2(-1, 40))) {
+        m_currentCard.exportToPNG("ma_carte_export.png", m_renderer);
     }
     
     ImGui::End();
